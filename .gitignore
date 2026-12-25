@@ -1,0 +1,8 @@
+.pio/
+__pycache__/
+*.pyc
+.pytest_cache/
+sim/node_modules/
+sim/dist/
+firmware-dist/
+.DS_Store

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open 12V Solar Rainwater UV-LED Purifier Simulator &amp; Guide (Kit 05)</title>
+    <meta
+      name="description"
+      content="Free MIT open-source 12V off-grid solar rainwater UV-C LED drinking-water purifier simulator, fail-safe NC solenoid interlock tester, illustrated posters, and EN/ES/FR Shopkeeper Cards (SDG 6)."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://open-solar-rainwater-purifier-kit.yamesai.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Open 12V Solar Rainwater UV-LED Purifier Kit (SDG 6)" />
+    <meta
+      property="og:description"
+      content="Simulate UV-C fluence (mJ/cm²), turbidity & over-flow NC valve lockouts, 12V solar autonomy, and print EN/ES/FR Shopkeeper Cards."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Open 12V Solar Rainwater UV-LED Purifier Simulator",
+        "url": "https://open-solar-rainwater-purifier-kit.yamesai.workers.dev/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <a href="https://open-alternative-energy.yamesai.workers.dev/" class="back-link">← All Open Kits Hub</a>
+        <nav class="top-nav">
+          <a href="#simulator">UV-C Simulator</a>
+          <a href="#posters">2 Posters</a>
+          <a href="#beginner">Beginner &amp; Shop Cards (EN/ES/FR)</a>
+          <a href="https://open-alternative-energy.yamesai.workers.dev/#flasher" class="btn-chip">⚡ 1-Click Flasher</a>
+          <button type="button" id="btn-theme" class="btn-chip">🌓 Theme</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="kicker">KIT 05 · UN SDG 6 CLEAN WATER · 12 V SOLAR DC · MERCURY-FREE UV-C LED</div>
+        <h1>Open 12 V Solar Rainwater UV-LED Purifier</h1>
+        <p class="lead">
+          Test live <strong>UV-C disinfection dose (mJ/cm²)</strong>, watch the <strong>Normally-Closed (NC) safety valve</strong> slam shut on cloudy water, over-flow, or LED failure, and print <strong>EN / ES / FR Shopkeeper Cards</strong> for local stores.
+        </p>
+        <div class="pill-row">
+          <span class="pill">🆓 100% Free MIT Blueprint</span>
+          <span class="pill">🛡️ Fail-Safe NC Solenoid Valve</span>
+          <span class="pill">🧠 Shared $5 ESP32 / Pico 2</span>
+          <span class="pill">💧 Zero Toxic Mercury Glass</span>
+        </div>
+      </section>
+
+      <div class="warning-strip" role="alert">
+        <strong>⚠️ Public Health &amp; Safety Notice (Not Certified):</strong> These open plans are <strong>NOT</strong> NSF/ANSI 55 or WHO certified. UV-C ONLY works on clear pre-filtered water (<code>&lt; 1 NTU</code>) and does <strong>not</strong> remove dissolved lead, asbestos, nitrates, or PFAS. Never look at an active UV-C LED, never bypass the NC safety valve, and <strong>always pass a Coliform / <em>E. coli</em> water test before drinking</strong>.
+      </div>
+
+      <!-- Interactive UV-C Fluence & Solar Autonomy Simulator -->
+      <section id="simulator" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>💧 Live UV-C Fluence &amp; Fail-Safe Interlock Simulator</h2>
+            <p class="sub">Try breaking the system (turn up turbidity, increase flow &gt; 2 L/min, or drop UV-C current to 0 mA) to see the firmware NC valve lockout in action.</p>
+          </div>
+          <div class="preset-row" role="group" aria-label="Simulation presets">
+            <button type="button" class="btn-preset" data-preset="nominal">✅ Clear Household</button>
+            <button type="button" class="btn-preset" data-preset="cloudy">🟤 Cloudy (&gt;1 NTU)</button>
+            <button type="button" class="btn-preset" data-preset="overflow">🌊 Over-Flow Fault</button>
+            <button type="button" class="btn-preset" data-preset="deaduv">🔌 Dead UV-C LED</button>
+            <button type="button" class="btn-preset" data-preset="clinic">🏥 150 L/d Clinic</button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <div class="controls-card">
+            <h3>Water, UV-C &amp; Solar Inputs</h3>
+            <div class="slider-group">
+              <label>Flow Rate <strong id="val-flow">1.5 L/min</strong></label>
+              <input id="in-flow" type="range" min="0.3" max="2.8" step="0.1" value="1.5" />
+            </div>
+            <div class="slider-group">
+              <label>Pre-Filtered Water Turbidity <strong id="val-turb">0.20 NTU</strong></label>
+              <input id="in-turb" type="range" min="0.05" max="2.2" step="0.05" value="0.20" />
+            </div>
+            <div class="slider-group">
+              <label>UV-C LED Current (INA219) <strong id="val-uvma">450 mA</strong></label>
+              <input id="in-uvma" type="range" min="0" max="650" step="10" value="450" />
+            </div>
+            <div class="slider-group">
+              <label>Water / Pipe Temp <strong id="val-temp">20 °C</strong></label>
+              <input id="in-temp" type="range" min="-1" max="35" step="1" value="20" />
+            </div>
+            <div class="slider-group">
+              <label>Daily Drinking Demand <strong id="val-demand">40 L/day</strong></label>
+              <input id="in-demand" type="range" min="10" max="200" step="5" value="40" />
+            </div>
+            <div class="slider-group">
+              <label>Local Peak Sun Hours <strong id="val-sun">4.5 h/day</strong></label>
+              <input id="in-sun" type="range" min="1.5" max="7.0" step="0.5" value="4.5" />
+            </div>
+            <div class="slider-group">
+              <label>12 V Solar Panel / LiFePO4 <strong id="val-solar">20 W · 10 Ah</strong></label>
+              <div class="dual-range">
+                <input id="in-panel" type="range" min="10" max="60" step="5" value="20" aria-label="Solar panel watts" />
+                <input id="in-batt" type="range" min="6" max="24" step="2" value="10" aria-label="Battery amp-hours" />
+              </div>
+            </div>
+            <div class="slider-group">
+              <label>Roof Catchment / Monthly Rain <strong id="val-rain">40 m² · 80 mm/mo</strong></label>
+              <div class="dual-range">
+                <input id="in-roof" type="range" min="10" max="120" step="5" value="40" aria-label="Roof area m2" />
+                <input id="in-rain" type="range" min="10" max="300" step="10" value="80" aria-label="Monthly rain mm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="results-card">
+            <div id="valve-banner" class="valve-banner valve-open">
+              <div>
+                <div class="valve-kicker">FAIL-SAFE NC SOLENOID VALVE STATUS</div>
+                <div id="out-valve" class="valve-state">OPEN (SAFE)</div>
+              </div>
+              <div class="dose-badge">
+                <span id="out-dose">55.8</span>
+                <small>mJ/cm² UV-C</small>
+              </div>
+            </div>
+
+            <div class="dose-meter-wrap">
+              <div class="dose-meter-labels">
+                <span>0 mJ/cm²</span>
+                <span>Target ≥ 40 mJ/cm²</span>
+                <span>100+ mJ/cm²</span>
+              </div>
+              <div class="dose-track">
+                <div id="dose-bar" class="dose-fill" style="width:56%"></div>
+                <div class="dose-marker" style="left:40%" title="40 mJ/cm² minimum target"></div>
+              </div>
+            </div>
+
+            <div id="lockout-list" class="lockout-box" hidden></div>
+
+            <div class="kpi-grid">
+              <div class="kpi">
+                <span>Daily Energy vs Solar</span>
+                <strong id="out-energy">13.0 / 64.8 Wh</strong>
+              </div>
+              <div class="kpi">
+                <span>Cloudy Battery Autonomy</span>
+                <strong id="out-autonomy">7.9 days</strong>
+              </div>
+              <div class="kpi">
+                <span>Est. Pre-Filter Life</span>
+                <strong id="out-filter">50 days</strong>
+              </div>
+              <div class="kpi">
+                <span>Monthly Rain Harvest</span>
+                <strong id="out-harvest">2,320 L/mo</strong>
+              </div>
+              <div class="kpi">
+                <span>First-Flush Diverter Size</span>
+                <strong id="out-flush">60 L</strong>
+              </div>
+              <div class="kpi">
+                <span>SDG 12/13 Est. (<code>verified: false</code>)</span>
+                <strong id="out-sdg">14,600 bottles/yr</strong>
+              </div>
+            </div>
+            <p class="sim-footnote" id="out-co2-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Illustrated IKEA/iFixit Posters -->
+      <section id="posters" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🖼️ Illustrated Beginner Posters (Click to Zoom or Print)</h2>
+            <p class="sub">Every wire, polarity, drip loop, and filter stage shown clearly before you touch a wrench.</p>
+          </div>
+          <button type="button" id="btn-print" class="btn-primary no-print">🖨️ Print Posters &amp; Cards</button>
+        </div>
+        <div class="poster-grid">
+          <figure class="poster-card">
+            <button type="button" class="zoom-trigger" data-src="./images/water-5-pieces-overview.jpg" data-title="Diagram A · 5-Piece Overview (12V Solar Rainwater UV-C Purifier)">
+              <img src="./images/water-5-pieces-overview.jpg" alt="5-piece diagram of 12V solar rainwater UV-C LED purifier with dry electronics mounted above plumbing" fetchpriority="high" width="1280" height="720" />
+            </button>
+            <figcaption><strong>Diagram A · 5-Piece Overview</strong> — Dry 12 V solar brain strictly above plumbing with drip loops.</figcaption>
+          </figure>
+          <figure class="poster-card">
+            <button type="button" class="zoom-trigger" data-src="./images/water-step-by-step-guide.jpg" data-title="Diagram B · 4-Step Safe Assembly Sheet">
+              <img src="./images/water-step-by-step-guide.jpg" alt="4-step safe assembly sheet covering filter order, drip loops, 10A fuse on red wire, 1N4007 diode, and Coliform test" loading="lazy" width="1280" height="720" />
+            </button>
+            <figcaption><strong>Diagram B · 4-Step Safe Assembly</strong> — Filter order, drip loops, Battery-First + 10 A fuse + 1N4007 diode, Coliform test.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Beginner Shopkeeper Cards (EN / ES / FR) & Phone Photo Safety Prompt -->
+      <section id="beginner" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>🗣️ Printable “Show This to the Shopkeeper” Cards (EN / ES / FR)</h2>
+            <p class="sub">Switch language and show directly on your phone at neighborhood plumbing, solar, or water-testing stores.</p>
+          </div>
+          <div class="lang-row no-print" role="group" aria-label="Shopkeeper card language">
+            <button type="button" class="btn-lang" data-lang="en" aria-pressed="true">🇬🇧 English</button>
+            <button type="button" class="btn-lang" data-lang="es" aria-pressed="false">🇪🇸 Español</button>
+            <button type="button" class="btn-lang" data-lang="fr" aria-pressed="false">🇫🇷 Français</button>
+          </div>
+        </div>
+
+        <div id="shop-cards" class="shop-grid"></div>
+
+        <div class="prompt-box no-print">
+          <div>
+            <strong>📸 30-Second Phone Photo Safety Check (Before Inserting the 10 A Fuse)</strong>
+            <p>Snap one bright photo of your open 12 V box and filter order, then paste this prompt into Gemini or text it to a local technician.</p>
+          </div>
+          <button type="button" id="btn-copy-prompt" class="btn-primary">📋 Copy Safety Check Prompt</button>
+        </div>
+      </section>
+
+      <footer class="footer no-print">
+        <span>MIT License · Open 12 V Solar Rainwater UV-LED Purifier (Kit 05) · Not Certified</span>
+        <span>
+          <a href="https://github.com/yamesAI/open-solar-rainwater-purifier-kit" target="_blank" rel="noopener">GitHub Repo ↗</a> ·
+          <a href="https://open-alternative-energy.yamesai.workers.dev/" target="_blank" rel="noopener">Unified Hub ↗</a>
+        </span>
+      </footer>
+    </main>
+
+    <dialog id="zoom-dialog" class="zoom-dialog" closedby="any" aria-labelledby="zoom-title">
+      <div class="dialog-head">
+        <strong id="zoom-title">Poster</strong>
+        <form method="dialog"><button type="submit" class="btn-chip">✕ Close</button></form>
+      </div>
+      <div class="dialog-body"><img id="zoom-img" src="" alt="" /></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

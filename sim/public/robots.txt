@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://open-solar-rainwater-purifier-kit.yamesai.workers.dev/sitemap.xml

@@ -1,0 +1,109 @@
+name: CI & Firmware Artifacts (ESP32 + Pico 2)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-bom-and-python:
+    name: Validate BOM.csv & Dashboard Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate 15-column circularity BOM.csv
+        run: |
+          python3 - <<'PY'
+          import csv
+          with open("BOM.csv", newline="", encoding="utf-8") as f:
+              rows = list(csv.reader(f))
+          assert len(rows[0]) == 15, f"Expected 15 cols, got {len(rows[0])}"
+          for i, r in enumerate(rows[1:], start=2):
+              assert len(r) == 15, f"Row {i} has {len(r)} cols"
+          print(f"BOM.csv valid: {len(rows)-1} items x 15 columns")
+          PY
+      - name: Run Python dashboard pytest suite
+        run: |
+          pip install pytest
+          PYTHONPATH=dashboard pytest dashboard
+
+  firmware-tests-and-binaries:
+    name: Firmware Unity Tests & ESP32/Pico 2 Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PlatformIO and esptool
+        run: pip install platformio esptool
+      - name: Run native C++11 unit tests
+        working-directory: firmware
+        run: pio test -e native
+      - name: Build ESP32 (.bin) firmware
+        working-directory: firmware
+        run: pio run -e esp32dev
+      - name: Build Raspberry Pi Pico 2 (.uf2) firmware
+        working-directory: firmware
+        run: pio run -e pico2
+      - name: Merge bootable ESP32 binary & stage Pico 2 UF2
+        run: |
+          mkdir -p firmware-dist
+          BOOT_APP0=$(find "$HOME/.platformio/packages" -name "boot_app0.bin" | head -n 1 || true)
+          if [ -n "$BOOT_APP0" ]; then
+            python3 -m esptool --chip esp32 merge-bin \
+              -o firmware-dist/open-solar-rainwater-purifier-esp32-merged.bin \
+              --flash-mode dio --flash-size 4MB \
+              0x1000 firmware/.pio/build/esp32dev/bootloader.bin \
+              0x8000 firmware/.pio/build/esp32dev/partitions.bin \
+              0xe000 "$BOOT_APP0" \
+              0x10000 firmware/.pio/build/esp32dev/firmware.bin
+          else
+            python3 -m esptool --chip esp32 merge-bin \
+              -o firmware-dist/open-solar-rainwater-purifier-esp32-merged.bin \
+              --flash-mode dio --flash-size 4MB \
+              0x1000 firmware/.pio/build/esp32dev/bootloader.bin \
+              0x8000 firmware/.pio/build/esp32dev/partitions.bin \
+              0x10000 firmware/.pio/build/esp32dev/firmware.bin
+          fi
+          cp firmware/.pio/build/pico2/firmware.uf2 firmware-dist/open-solar-rainwater-purifier-pico2.uf2
+          ls -lh firmware-dist/
+      - name: Upload ESP32 & Pico 2 firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-solar-rainwater-purifier-firmware-binaries
+          path: firmware-dist/*
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" firmware-dist/* \
+            --title "Open Solar Rainwater UV-LED Purifier Kit $TAG (ESP32 & Pico 2 Pre-Compiled Firmware)" \
+            --notes "Pre-compiled bootable firmware binaries for no-code flashing:
+          - **ESP32 (`open-solar-rainwater-purifier-esp32-merged.bin`)**: Flash at offset `0x0` via 1-click ESP Web Tools or Android ESPFlash.
+          - **Raspberry Pi Pico 2 (`open-solar-rainwater-purifier-pico2.uf2`)**: Hold `BOOTSEL`, plug USB, and drag-and-drop onto the `RP2350` drive.
+
+          > Public Health & Safety Notice: Open-source plans/firmware only (NOT NSF/ANSI 55 or WHO certified). UV-C requires < 1 NTU pre-filtered water. Never look at an active UV-C LED, never bypass the NC safety valve, and always verify treated water with a Coliform/E. coli test kit before drinking." \
+            || gh release upload "$TAG" firmware-dist/* --clobber
+
+  simulator-test-and-build:
+    name: UV-C Dose Simulator Tests & Vite Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: sim
+        run: npm ci && npm test && npm run build

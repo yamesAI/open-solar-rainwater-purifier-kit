@@ -1,0 +1,7 @@
+# Open 12 V Off-Grid Solar Rainwater UV-LED Purifier Kit (Kit 05)
+
+> Free, MIT-licensed open-source 12 V off-grid solar rainwater drinking-water purifier with 5 µm + 1 µm carbon pre-filtration, sealed mercury-free 265-275 nm UV-C LED reactor, fail-safe NC solenoid valve interlocks, ESP32/Pico 2 firmware, and live UV-C dose simulator. Not certified (not NSF/ANSI 55 or WHO certified); verify treated water with Coliform/E. coli test kits before drinking.
+
+- Live Simulator & Shopkeeper Cards: https://open-solar-rainwater-purifier-kit.yamesai.workers.dev/
+- GitHub Repository: https://github.com/yamesAI/open-solar-rainwater-purifier-kit
+- Unified Hub & 1-Click Firmware Flasher: https://open-alternative-energy.yamesai.workers.dev/
