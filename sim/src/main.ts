@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import './style.css';
+import { renderWaterLiveSvg } from './liveVisual.ts';
 import { simulatePurifier, type PurifierSimInput } from './waterPhysics.ts';
 
 type Lang = 'en' | 'es' | 'fr';
@@ -155,6 +156,9 @@ function updateSim() {
     lockBox.hidden = true;
     lockBox.innerHTML = '';
   }
+
+  const svgHost = document.getElementById('live-water-svg');
+  if (svgHost) svgHost.innerHTML = renderWaterLiveSvg(inp, res);
 
   $<HTMLElement>('out-energy').textContent = `${res.dailyEnergyWh} / ${res.solarHarvestWh} Wh`;
   $<HTMLElement>('out-autonomy').textContent = `${res.batteryAutonomyDays} days`;

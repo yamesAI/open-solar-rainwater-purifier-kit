@@ -279,6 +279,45 @@ body {
 
 .lockout-box ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
 
+.live-visual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .live-visual-grid { grid-template-columns: 1fr; }
+}
+
+.svg-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+}
+
+.svg-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.35rem;
+}
+
+@keyframes waterFlowDash {
+  to { stroke-dashoffset: -28; }
+}
+
+.flow-anim {
+  animation: waterFlowDash 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-anim { animation: none; }
+}
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
